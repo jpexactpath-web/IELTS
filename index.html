@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer-Based IELTS Practice Portal</title>
+  <!-- Tailwind CSS for clean, responsive layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =====================================================================
+       IELTS-INSPIRED ACCESSIBILITY THEMES & TYPOGRAPHY
+       ===================================================================== */
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f4f6f8;
+      --bg-header: #1e293b;
+      --text-header: #f8fafc;
+      --text-primary: #1a1a1a;
+      --text-secondary: #475569;
+      --border-color: #cbd5e1;
+      --accent-blue: #005ea5;
+      --accent-blue-hover: #00467a;
+      --hl-bg: #ffeb3b;
+      --hl-text: #000000;
+      --font-scale: 15px;
+    }
+
+    body.theme-white-black {
+      --bg-primary: #000000;
+      --bg-secondary: #121212;
+      --bg-header: #0a0a0a;
+      --text-header: #ffffff;
+      --text-primary: #ffffff;
+      --text-secondary: #d1d5db;
+      --border-color: #525252;
+      --accent-blue: #60a5fa;
+      --accent-blue-hover: #93c5fd;
+      --hl-bg: #2563eb;
+      --hl-text: #ffffff;
+    }
+
+    body.theme-yellow-black {
+      --bg-primary: #000000;
+      --bg-secondary: #121212;
+      --bg-header: #0a0a0a;
+      --text-header: #ffff00;
+      --text-primary: #ffff00;
+      --text-secondary: #e5e500;
+      --border-color: #a3a300;
+      --accent-blue: #ffff00;
+      --accent-blue-hover: #ffffff;
+      --hl-bg: #ffffff;
+      --hl-text: #000000;
+    }
+
+    body.size-standard { --font-scale: 15px; }
+    body.size-large { --font-scale: 18px; }
+    body.size-xlarge { --font-scale: 21px; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: "Inter", Arial, Helvetica, sans-serif;
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .app-text {
+      font-size: var(--font-scale);
+      line-height: 1.65;
+    }
+
+    /* Scrollable Exam Panes */
+    .pane-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color) transparent;
+    }
+    .pane-scroll::-webkit-scrollbar { width: 8px; }
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background-color: var(--border-color);
+      border-radius: 4px;
+    }
+
+    /* Resizable Vertical Divider */
+    .resizer {
+      width: 10px;
+      background-color: var(--bg-secondary);
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+      touch-action: none;
+    }
+    .resizer:hover, .resizer.dragging {
+      background-color: var(--border-color);
+    }
+    .resizer-handle {
+      width: 2px;
+      height: 40px;
+      background-color: var(--text-secondary);
+      border-radius: 2px;
+    }
+
+    /* Right-Click Highlights & Notes */
+    mark.ielts-hl {
+      background-color: var(--hl-bg);
+      color: var(--hl-text);
+      padding: 0 2px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    mark.ielts-note {
+      background-color: var(--hl-bg);
+      color: var(--hl-text);
+      border-bottom: 2px dashed #dc2626;
+      padding: 0 2px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    mark.ielts-note::after {
+      content: "✎";
+      font-size: 10px;
+      color: #dc2626;
+      background: #fff;
+      border: 1px solid #dc2626;
+      border-radius: 50%;
+      padding: 0 3px;
+      margin-left: 2px;
+      vertical-align: super;
+      line-height: 1;
+    }
+
+    /* Context Menu */
+    #contextMenu {
+      position: fixed;
+      z-index: 9999;
+      background-color: #ffffff;
+      color: #1a1a1a;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      min-width: 175px;
+      padding: 4px 0;
+      display: none;
+    }
+    #contextMenu button {
+      width: 100%;
+      text-align: left;
+      padding: 8px 14px;
+      font-size: 14px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #1a1a1a;
+    }
+    #contextMenu button:hover { background-color: #e2e8f0; }
+
+    /* Note Popover */
+    #notePopover {
+      position: fixed;
+      z-index: 9998;
+      background-color: #fffde7;
+      color: #1a1a1a;
+      border: 1px solid #d4af37;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      width: 260px;
+      padding: 10px;
+      display: none;
+    }
+
+    /* Bottom Question Palette Buttons */
+    .q-btn {
+      width: 30px;
+      height: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .q-btn.answered {
+      background-color: var(--text-primary);
+      color: var(--bg-primary);
+      border-color: var(--text-primary);
+      text-decoration: underline;
+    }
+    .q-btn.flagged {
+      border-radius: 9999px;
+      border: 2px solid #dc2626;
+    }
+    .q-btn.active {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .surface-primary { background-color: var(--bg-primary); color: var(--text-primary); }
+    .surface-secondary { background-color: var(--bg-secondary); color: var(--text-primary); }
+    .theme-border { border-color: var(--border-color); }
+    .exam-header { background-color: var(--bg-header); color: var(--text-header); }
+    .ielts-input {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+    .ielts-input:focus {
+      outline: 2px solid var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body class="size-standard flex flex-col h-screen overflow-hidden">
+
+  <!-- ===================================================================
+       1. HOME / TEST LIBRARY DASHBOARD
+       =================================================================== -->
+  <div id="dashboardView" class="flex-1 flex flex-col overflow-y-auto surface-secondary">
+    <!-- Top Dashboard Header -->
+    <header class="exam-header px-5 sm:px-8 py-4 shadow-md flex flex-wrap items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="bg-[#e31837] text-white font-extrabold tracking-tight px-2.5 py-1 text-base rounded-sm select-none">
+          IELTS
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">Computer-Based Practice Portal</h1>
+          <p class="text-xs opacity-80">100% Free &amp; Open Source Mock Exams for Students</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <label class="text-xs flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded border border-white/20">
+          <span class="opacity-85">Candidate ID:</span>
+          <input id="dashCandidateInput" type="text" value="CANDIDATE 001" oninput="saveCandidateId(this.value)" class="bg-transparent text-white font-mono font-bold w-32 focus:outline-none border-b border-white/40 text-xs" />
+        </label>
+        <button onclick="openSettings()" class="px-3 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 rounded cursor-pointer">
+          ⚙️ Display
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Body -->
+    <main class="max-w-6xl w-full mx-auto px-5 sm:px-8 py-8 flex-1">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold">Available Mock Tests</h2>
+          <p class="text-sm opacity-80 mt-1">
+            Select any module below to begin a timed exam. Your progress and scores are saved automatically in this browser.
+          </p>
+        </div>
+        <button onclick="clearAllProgress()" class="text-xs underline opacity-70 hover:opacity-100 cursor-pointer">
+          Reset Saved Scores
+        </button>
+      </div>
+
+      <!-- Cards Grid (Generated dynamically from const TESTS) -->
+      <div id="testCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+      <!-- Simple Instructions Banner for Teachers -->
+      <div class="mt-10 p-5 rounded-lg border theme-border surface-primary shadow-sm">
+        <h3 class="font-bold text-sm mb-1">💡 How to add more tests (No coding required)</h3>
+        <p class="text-xs opacity-85 leading-relaxed">
+          Open this <code>index.html</code> file in Notepad (or any text editor), scroll to the clearly marked
+          <code>const TESTS = [ ... ];</code> section near the bottom, and paste in new test objects generated by AI.
+          Save the file, upload it to GitHub Pages, and your new mock tests will appear here automatically!
+        </p>
+      </div>
+    </main>
+
+    <footer class="py-4 px-6 text-center text-xs opacity-65 border-t theme-border surface-primary">
+      Free Educational Tool &bull; Works Offline on GitHub Pages &bull; No External Servers or MP3 Files Required
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       2. EXAM INTERFACE VIEW (READING / LISTENING / WRITING)
+       =================================================================== -->
+  <div id="examView" class="hidden flex-1 flex-col h-screen overflow-hidden">
+
+    <!-- EXAM TOP HEADER -->
+    <header class="exam-header px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow">
+      <!-- Left: Back button + Candidate + Test Info -->
+      <div class="flex items-center gap-3">
+        <button onclick="confirmReturnToDashboard()" class="px-2.5 py-1 text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/25 rounded cursor-pointer flex items-center gap-1">
+          &larr; <span class="hidden sm:inline">Test Library</span>
+        </button>
+        <div class="bg-[#e31837] text-white font-extrabold tracking-tight px-2 py-0.5 text-sm rounded-sm select-none">IELTS</div>
+        <div class="text-xs leading-tight">
+          <div class="font-bold" id="examHeaderTitle">Mock Test 1 &bull; Reading</div>
+          <div class="opacity-80 text-[11px]" id="examHeaderCandidate">CANDIDATE 001</div>
+        </div>
+      </div>
+
+      <!-- Center: Countdown Timer -->
+      <div class="flex items-center gap-2 bg-white/10 px-3 py-1 rounded border border-white/20">
+        <svg class="w-4 h-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base tracking-wide">60:00</span>
+        <button id="toggleTimerBtn" onclick="toggleTimerVisibility()" class="ml-1 text-xs underline opacity-85 hover:opacity-100 cursor-pointer">Hide</button>
+      </div>
+
+      <!-- Right: Volume (Listening only) + Settings + Submit -->
+      <div class="flex items-center gap-2">
+        <div id="headerVolumeBox" class="hidden items-center gap-1.5 bg-white/10 px-2 py-1 rounded border border-white/20">
+          <span class="text-xs">🔊</span>
+          <input type="range" id="headerVolumeSlider" min="0" max="1" step="0.1" value="1" class="w-16 accent-blue-400 cursor-pointer" title="Master Volume" />
+        </div>
+        <button onclick="openSettings()" class="px-2.5 py-1 text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/25 rounded cursor-pointer">
+          ⚙️ <span class="hidden sm:inline">Settings</span>
+        </button>
+        <button onclick="submitCurrentModule()" class="px-3 py-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded cursor-pointer shadow-sm">
+          Submit
+        </button>
+      </div>
+    </header>
+
+    <!-- SUB-BANNER -->
+    <div class="surface-secondary border-b theme-border px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <span id="examSubBanner">Tip: Select any text and right-click to <strong>Highlight</strong> or add a <strong>Note</strong>.</span>
+      <span id="examPartHint" class="opacity-75 font-medium"></span>
+    </div>
+
+    <!-- EXAM MAIN WORKSPACE -->
+    <main class="flex-1 flex overflow-hidden relative">
+
+      <!-- READING WORKSPACE -->
+      <section id="readingWorkspace" class="hidden flex-1 w-full h-full overflow-hidden">
+        <div id="readingLeftPane" class="pane-scroll p-5 sm:p-8 surface-primary highlightable" style="width: 52%;">
+          <div id="readingPassageContainer" class="max-w-2xl mx-auto app-text"></div>
+        </div>
+        <div class="resizer" id="readingResizer" title="Drag to resize">
+          <div class="resizer-handle"></div>
+        </div>
+        <div id="readingRightPane" class="pane-scroll p-5 sm:p-8 surface-primary highlightable" style="width: 48%;">
+          <div id="readingQuestionsContainer" class="max-w-xl mx-auto app-text pb-10"></div>
+        </div>
+      </section>
+
+      <!-- LISTENING WORKSPACE -->
+      <section id="listeningWorkspace" class="hidden flex-1 w-full h-full pane-scroll surface-primary p-5 sm:p-8 highlightable">
+        <div class="max-w-3xl mx-auto app-text pb-10">
+          <div id="listeningHeaderCard" class="surface-secondary border theme-border rounded-lg p-4 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-3">
+              <button id="startAudioBtn" onclick="startListeningAudio()" class="bg-[#005ea5] hover:bg-[#00467a] text-white font-semibold px-4 py-2 rounded text-sm flex items-center gap-2 cursor-pointer">
+                <span>▶</span> <span id="startAudioBtnText">Start Audio</span>
+              </button>
+              <div class="text-xs">
+                <div class="font-bold" id="audioStatusText">Ready — click Start Audio once</div>
+                <div class="opacity-75">Real exam rule: audio plays once without pausing or rewinding.</div>
+              </div>
+            </div>
+            <span id="audioSpeakerBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300"></span>
+          </div>
+          <div id="listeningQuestionsContainer"></div>
+        </div>
+      </section>
+
+      <!-- WRITING WORKSPACE -->
+      <section id="writingWorkspace" class="hidden flex-1 w-full h-full overflow-hidden">
+        <div id="writingLeftPane" class="pane-scroll p-5 sm:p-8 surface-primary highlightable" style="width: 48%;">
+          <div class="max-w-xl mx-auto app-text">
+            <div class="flex gap-2 mb-4">
+              <button id="wTaskBtn1" onclick="switchWritingTask(1)" class="px-3.5 py-1.5 text-xs font-bold rounded border theme-border bg-[#005ea5] text-white cursor-pointer">Task 1</button>
+              <button id="wTaskBtn2" onclick="switchWritingTask(2)" class="px-3.5 py-1.5 text-xs font-bold rounded border theme-border surface-secondary cursor-pointer">Task 2</button>
+            </div>
+            <div id="writingPromptContainer"></div>
+          </div>
+        </div>
+        <div class="resizer" id="writingResizer" title="Drag to resize">
+          <div class="resizer-handle"></div>
+        </div>
+        <div id="writingRightPane" class="p-5 sm:p-8 surface-primary flex flex-col" style="width: 52%;">
+          <textarea
+            id="writingTextarea"
+            class="flex-1 w-full p-4 rounded border theme-border ielts-input resize-none app-text font-sans leading-relaxed"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="Type your response here..."
+            oninput="handleWritingInput()"
+          ></textarea>
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
+            <span>Word count: <span id="writingWordCount">0</span></span>
+            <span class="opacity-70" id="writingWordTarget">Minimum recommended: 150 words</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION PALETTE -->
+    <footer class="surface-secondary border-t theme-border px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
+      <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold cursor-pointer select-none">
+        <input type="checkbox" id="reviewCheckbox" onchange="toggleReviewFlag()" class="w-4 h-4 accent-[#dc2626] cursor-pointer" />
+        <span>Review</span>
+      </label>
+
+      <div id="questionPalette" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="navigateQuestion(-1)" class="px-3 py-1.5 text-xs sm:text-sm font-bold border theme-border rounded surface-primary hover:opacity-80 cursor-pointer">&larr; Prev</button>
+        <button onclick="navigateQuestion(1)" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#005ea5] hover:bg-[#00467a] text-white rounded cursor-pointer">Next &rarr;</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- RIGHT-CLICK CONTEXT MENU -->
+  <div id="contextMenu">
+    <button id="ctxHighlight" onclick="applyHighlight(false)"><span>🖍️</span> Highlight</button>
+    <button id="ctxNote" onclick="applyHighlight(true)"><span>📝</span> Note</button>
+    <button id="ctxClear" onclick="clearHighlight()" style="display:none; color:#b91c1c;"><span>🗑️</span> Clear Highlight</button>
+  </div>
+
+  <!-- INLINE NOTE POPOVER -->
+  <div id="notePopover">
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="text-xs font-bold uppercase tracking-wide text-amber-900">Your Note</span>
+      <button onclick="closeNotePopover()" class="text-xs font-bold text-gray-600 hover:text-black cursor-pointer">✕</button>
+    </div>
+    <textarea id="noteInput" rows="3" class="w-full p-2 text-xs border border-amber-300 rounded bg-white text-black focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Type your reminder here..."></textarea>
+    <div class="flex justify-end mt-2">
+      <button onclick="saveNoteText()" class="px-2.5 py-1 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded cursor-pointer">Save</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-black rounded-lg shadow-xl max-w-sm w-full p-5">
+      <div class="flex items-center justify-between border-b pb-2 mb-4">
+        <h3 class="font-bold text-base">Display Settings</h3>
+        <button onclick="closeSettings()" class="text-gray-500 hover:text-black font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="mb-4">
+        <div class="text-xs font-bold uppercase text-gray-600 mb-2">Font Size</div>
+        <div class="flex gap-2">
+          <button onclick="setFontSize('standard')" class="flex-1 py-1.5 text-xs font-semibold border rounded hover:bg-gray-100 cursor-pointer">Standard</button>
+          <button onclick="setFontSize('large')" class="flex-1 py-1.5 text-sm font-semibold border rounded hover:bg-gray-100 cursor-pointer">Large</button>
+          <button onclick="setFontSize('xlarge')" class="flex-1 py-1.5 text-base font-semibold border rounded hover:bg-gray-100 cursor-pointer">Extra Large</button>
+        </div>
+      </div>
+      <div class="mb-5">
+        <div class="text-xs font-bold uppercase text-gray-600 mb-2">Color Contrast</div>
+        <div class="space-y-2 text-sm">
+          <button onclick="setTheme('default')" class="w-full py-2 px-3 border rounded text-left bg-white text-black hover:bg-gray-50 cursor-pointer font-medium">Black on White (Standard)</button>
+          <button onclick="setTheme('white-black')" class="w-full py-2 px-3 border rounded text-left bg-black text-white hover:opacity-90 cursor-pointer font-medium">White on Black</button>
+          <button onclick="setTheme('yellow-black')" class="w-full py-2 px-3 border rounded text-left bg-black text-[#ffff00] hover:opacity-90 cursor-pointer font-medium">Yellow on Black</button>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeSettings()" class="px-4 py-1.5 bg-[#005ea5] text-white rounded text-sm font-semibold cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS / SUBMISSION MODAL -->
+  <div id="resultsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-black rounded-lg shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
+        <h3 id="resultsModalTitle" class="font-bold text-base">Module Results</h3>
+        <button onclick="closeResultsModal()" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="resultsModalBody" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm"></div>
+      <div class="px-5 py-3 bg-slate-100 border-t flex flex-wrap items-center justify-end gap-2">
+        <button onclick="closeResultsModal()" class="px-4 py-1.5 border border-slate-300 bg-white rounded text-sm font-semibold cursor-pointer">Keep Reviewing</button>
+        <button onclick="returnToDashboard()" class="px-4 py-1.5 bg-[#005ea5] text-white rounded text-sm font-semibold cursor-pointer">Back to Test Library</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       ★ EASY TEST LIBRARY — HOW TO ADD NEW TESTS ★
+       To add Mock Test 3, Mock Test 4, etc.:
+       1. Ask your AI to generate a new test object matching the format below.
+       2. Put a comma ( , ) after the closing curly brace } of the last test.
+       3. Paste the new test object right before the closing ]; bracket.
+       4. Save this file and re-upload to GitHub Pages. That's it!
+       ===================================================================== */
+    const TESTS = [
+      // ==================== MOCK TEST 1 ====================
+      {
+        id: "mock-1",
+        title: "Mock Test 1: Environment & History",
+        description: "Covers urban vertical farming, a historical library enquiry, and energy/education writing prompts.",
+        reading: {
+          durationMinutes: 60,
+          passageTitle: "The Rise of Urban Vertical Farming",
+          passageLabel: "Reading Passage 1",
+          passageHtml: `
+            <p class="mb-4">As the global population continues to migrate toward metropolitan centers, traditional agriculture faces unprecedented pressure. By 2050, economists estimate that nearly 70 percent of the world’s inhabitants will live in cities. Transporting fresh produce hundreds of miles from rural farms to urban supermarkets consumes vast amounts of fossil fuels and results in significant food spoilage. In response, agricultural engineers have turned their attention upward, developing urban vertical farming.</p>
+            <p class="mb-4">Unlike conventional farming, which relies on horizontal plots of soil and unpredictable seasonal weather, vertical farms cultivate crops in stacked layers inside controlled indoor environments such as repurposed warehouses. These facilities primarily employ hydroponic or aeroponic systems. In hydroponics, plant roots are submerged in a nutrient-rich water solution, whereas aeroponics suspends roots in the air and mists them periodically. Both techniques eliminate the need for soil and reduce water consumption by up to 95 percent compared to open-field agriculture.</p>
+            <p class="mb-4">Artificial lighting is another cornerstone of indoor cultivation. Modern vertical farms rely on light-emitting diodes (LEDs) tailored to emit specific wavelengths of red and blue light, which plants absorb most efficiently during photosynthesis. Because temperature, humidity, and light cycles are precisely regulated by computers, growers can produce leafy greens, herbs, and strawberries year-round without chemical pesticides.</p>
+            <p class="mb-4">Despite its ecological advantages, vertical farming faces a pressing obstacle: high energy consumption. Powering thousands of LED fixtures and climate-control units around the clock generates substantial electricity bills. Consequently, vertical farms struggle to compete economically on staple crops like wheat, rice, and corn. Until renewable energy becomes significantly cheaper, analysts agree that vertical farming will complement, rather than replace, traditional rural farms.</p>
+          `,
+          questions: [
+            { num: 1, type: "tfng", prompt: "By 2050, most people in the world are expected to live in rural areas.", answer: "FALSE", explanation: "Paragraph 1 states nearly 70% will live in cities, not rural areas." },
+            { num: 2, type: "tfng", prompt: "Hydroponic and aeroponic systems can cut water use by up to 95 percent.", answer: "TRUE", explanation: "Paragraph 2 confirms both techniques reduce water consumption by up to 95%." },
+            { num: 3, type: "tfng", prompt: "Vertical farms in Tokyo grow more strawberries than those in London.", answer: "NOT GIVEN", explanation: "The passage mentions strawberries, but never compares Tokyo and London." },
+            { num: 4, type: "fill", prompt: "Both indoor techniques remove the need for ____ in crop cultivation.", answer: "soil", explanation: "Paragraph 2: 'Both techniques eliminate the need for soil.'" },
+            { num: 5, type: "mcq", prompt: "What is identified as the main obstacle facing vertical farming?", options: ["Lack of trained engineers", "High energy consumption", "Consumer preference for soil crops", "Scarcity of warehouse space"], answer: "High energy consumption", explanation: "Paragraph 4 explicitly identifies high energy consumption as the most pressing obstacle." }
+          ]
+        },
+        listening: {
+          durationMinutes: 30,
+          reviewMinutes: 2,
+          sectionTitle: "Section 1: Community Library Membership Enquiry",
+          instructions: "Complete the notes below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER.",
+          script: [
+            { speaker: "Receptionist", text: "Good morning, Oakwood Community Library. How can I help you today?" },
+            { speaker: "Caller", text: "Hello, I would like to ask about becoming a member. I am a university student." },
+            { speaker: "Receptionist", text: "You are very welcome! Standard adult membership is twenty-five dollars a year, but the annual fee for students is only twelve dollars." },
+            { speaker: "Caller", text: "That sounds very reasonable. How many books can I borrow at one time?" },
+            { speaker: "Receptionist", text: "You can borrow a maximum of 8 books at one time for up to three weeks." },
+            { speaker: "Caller", text: "And what time do you close in the evening?" },
+            { speaker: "Receptionist", text: "Normally we close at six P M, but on Thursdays we stay open late until 9 P M." },
+            { speaker: "Caller", text: "Great! What document should I bring to register?" },
+            { speaker: "Receptionist", text: "Just bring your valid student ID card and we will set up your account right away." }
+          ],
+          questions: [
+            { num: 1, type: "fill", prompt: "Library branch name:", answer: "Oakwood", alt: ["oakwood community library"], explanation: "The receptionist greets the caller from Oakwood Community Library." },
+            { num: 2, type: "fill", prompt: "Annual fee for students ($):", answer: "12", alt: ["twelve"], explanation: "The student fee is twelve dollars a year." },
+            { num: 3, type: "fill", prompt: "Maximum books borrowed at once:", answer: "8", alt: ["eight"], explanation: "Members can borrow a maximum of 8 books." },
+            { num: 4, type: "fill", prompt: "Thursday closing time:", answer: "9 PM", alt: ["9pm", "9:00 pm", "21:00"], explanation: "On Thursdays the library closes at 9 PM." },
+            { num: 5, type: "fill", prompt: "Document needed to register:", answer: "student ID", alt: ["student id card"], explanation: "A valid student ID card is required." }
+          ]
+        },
+        writing: {
+          durationMinutes: 60,
+          task1: {
+            minWords: 150,
+            promptHtml: `
+              <p class="mb-3">The bar chart below shows the percentage of households in a small city using three electricity sources between 2010 and 2020.</p>
+              <p class="text-sm opacity-85">Summarise the information by selecting and reporting the main features, and make comparisons where relevant.</p>
+            `,
+            chartSvg: `
+              <svg viewBox="0 0 420 220" class="w-full h-auto bg-white border rounded p-2 mt-3" xmlns="http://www.w3.org/2000/svg">
+                <text x="210" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Household Electricity Sources (%)</text>
+                <!-- Grid lines -->
+                <line x1="45" y1="180" x2="395" y2="180" stroke="#334155" stroke-width="1.5"/>
+                <line x1="45" y1="140" x2="395" y2="140" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                <line x1="45" y1="100" x2="395" y2="100" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                <line x1="45" y1="60" x2="395" y2="60" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                <text x="38" y="183" text-anchor="end" font-size="10" fill="#475569">0%</text>
+                <text x="38" y="143" text-anchor="end" font-size="10" fill="#475569">25%</text>
+                <text x="38" y="103" text-anchor="end" font-size="10" fill="#475569">50%</text>
+                <text x="38" y="63" text-anchor="end" font-size="10" fill="#475569">75%</text>
+                <!-- 2010 -->
+                <rect x="70" y="68" width="22" height="112" fill="#475569"/><!-- Coal 70% -->
+                <rect x="95" y="164" width="22" height="16" fill="#f59e0b"/><!-- Solar 10% -->
+                <rect x="120" y="148" width="22" height="32" fill="#0ea5e9"/><!-- Wind 20% -->
+                <text x="106" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">2010</text>
+                <!-- 2015 -->
+                <rect x="180" y="100" width="22" height="80" fill="#475569"/><!-- Coal 50% -->
+                <rect x="205" y="140" width="22" height="40" fill="#f59e0b"/><!-- Solar 25% -->
+                <rect x="230" y="140" width="22" height="40" fill="#0ea5e9"/><!-- Wind 25% -->
+                <text x="216" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">2015</text>
+                <!-- 2020 -->
+                <rect x="290" y="140" width="22" height="40" fill="#475569"/><!-- Coal 25% -->
+                <rect x="315" y="108" width="22" height="72" fill="#f59e0b"/><!-- Solar 45% -->
+                <rect x="340" y="132" width="22" height="48" fill="#0ea5e9"/><!-- Wind 30% -->
+                <text x="326" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">2020</text>
+                <!-- Legend -->
+                <rect x="115" y="206" width="10" height="10" fill="#475569"/><text x="128" y="215" font-size="10" fill="#334155">Coal</text>
+                <rect x="185" y="206" width="10" height="10" fill="#f59e0b"/><text x="198" y="215" font-size="10" fill="#334155">Solar</text>
+                <rect x="255" y="206" width="10" height="10" fill="#0ea5e9"/><text x="268" y="215" font-size="10" fill="#334155">Wind</text>
+              </svg>
+            `
+          },
+          task2: {
+            minWords: 250,
+            promptHtml: `
+              <p class="mb-3 font-semibold">Some people believe that universities should focus solely on academic subjects, while others think they should also teach practical job skills.</p>
+              <p class="text-sm opacity-85">Discuss both these views and give your own opinion.</p>
+            `
+          }
+        }
+      },
+
+      // ==================== MOCK TEST 2 ====================
+      {
+        id: "mock-2",
+        title: "Mock Test 2: Technology & Urban Life",
+        description: "Covers public transit psychology, a bicycle rental booking call, and remote work writing prompts.",
+        reading: {
+          durationMinutes: 60,
+          passageTitle: "Designing Quiet and Walkable Cities",
+          passageLabel: "Reading Passage 1",
+          passageHtml: `
+            <p class="mb-4">Over the past century, urban planners largely prioritized automobiles, widening roads and constructing multi-lane highways through historic neighborhoods. While these changes initially promised faster commutes, researchers now document serious unintended consequences: chronic traffic congestion, elevated air pollution, and rising noise levels that affect residents' cardiovascular health and sleep quality.</p>
+            <p class="mb-4">In response, cities across Europe and Asia are introducing "superblocks"—zones where through-traffic is redirected to perimeter roads, leaving interior streets open exclusively to pedestrians, cyclists, and local delivery vehicles. Early studies in Barcelona found that converting just a few city blocks reduced nitrogen dioxide pollution by nearly 25 percent while increasing foot traffic for independent neighborhood shops.</p>
+            <p class="mb-4">Acoustic engineers emphasize that noise reduction is not only about banning cars; street surfaces and greenery also play vital roles. Replacing coarse asphalt with porous rubberized pavement dampens tire friction sounds. Meanwhile, planting dense rows of evergreen trees along avenues creates natural sound barriers that simultaneously lower summer street temperatures through shade and evaporation.</p>
+            <p class="mb-4">Nevertheless, transitioning away from car-centric layouts requires careful political dialogue. Shop owners often fear losing drive-in customers, though long-term sales data generally show higher revenue once streets become pleasant places to linger. Ultimately, successful urban redesign depends on providing reliable, affordable public transit so residents do not feel stranded without private vehicles.</p>
+          `,
+          questions: [
+            { num: 1, type: "tfng", prompt: "Widening urban roads permanently solved traffic congestion in historic neighborhoods.", answer: "FALSE", explanation: "Paragraph 1 states road widening led to chronic traffic congestion." },
+            { num: 2, type: "tfng", prompt: "Superblocks in Barcelona lowered nitrogen dioxide levels by almost 25 percent.", answer: "TRUE", explanation: "Paragraph 2 confirms nearly a 25% reduction in nitrogen dioxide." },
+            { num: 3, type: "tfng", prompt: "Most European cities plan to ban all bicycles from superblocks by 2035.", answer: "NOT GIVEN", explanation: "Bicycles are explicitly allowed; no 2035 ban is mentioned." },
+            { num: 4, type: "fill", prompt: "Planting dense evergreen trees helps reduce street noise and lowers summer ____.", answer: "temperatures", explanation: "Paragraph 3 states trees lower summer street temperatures." },
+            { num: 5, type: "mcq", prompt: "What do planners say is essential when reducing car access?", options: ["Free underground parking", "Reliable, affordable public transit", "Higher highway speed limits", "Eliminating sidewalk cafés"], answer: "Reliable, affordable public transit", explanation: "Paragraph 4 notes reliable, affordable public transit is needed so residents do not feel stranded." }
+          ]
+        },
+        listening: {
+          durationMinutes: 30,
+          reviewMinutes: 2,
+          sectionTitle: "Section 1: City Bike Rental Booking",
+          instructions: "Complete the booking notes below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER.",
+          script: [
+            { speaker: "Agent", text: "Hello, GreenWheel City Bikes. How may I assist you?" },
+            { speaker: "Customer", text: "Hi, I would like to reserve two electric bicycles for Saturday morning." },
+            { speaker: "Agent", text: "Certainly! Which pickup station would you prefer? Our busiest one is Central Station." },
+            { speaker: "Customer", text: "Central Station works great for us." },
+            { speaker: "Agent", text: "Perfect. The rental price is eighteen dollars per bike for a full day." },
+            { speaker: "Customer", text: "Do helmets come included in that price?" },
+            { speaker: "Agent", text: "Yes, helmets and bike locks are provided free of charge. Just remember to return the bikes before 7 P M." },
+            { speaker: "Customer", text: "Understood. What name should I book under?" },
+            { speaker: "Agent", text: "Just give me your surname and a mobile phone number, and we will hold them at rack number 4." }
+          ],
+          questions: [
+            { num: 1, type: "fill", prompt: "Company name:", answer: "GreenWheel", alt: ["greenwheel city bikes"], explanation: "The agent answers for GreenWheel City Bikes." },
+            { num: 2, type: "fill", prompt: "Pickup station:", answer: "Central Station", alt: ["central"], explanation: "The customer chooses Central Station." },
+            { num: 3, type: "fill", prompt: "Full-day cost per bike ($):", answer: "18", alt: ["eighteen"], explanation: "Each bike costs 18 dollars for a full day." },
+            { num: 4, type: "fill", prompt: "Return deadline time:", answer: "7 PM", alt: ["7pm", "7:00 pm", "19:00"], explanation: "Bikes must be returned before 7 PM." },
+            { num: 5, type: "fill", prompt: "Reserved rack number:", answer: "4", alt: ["four"], explanation: "They will be held at rack number 4." }
+          ]
+        },
+        writing: {
+          durationMinutes: 60,
+          task1: {
+            minWords: 150,
+            promptHtml: `
+              <p class="mb-3">The line chart below illustrates the number of daily commuters (in thousands) using buses, trains, and bicycles in a city from 2018 to 2022.</p>
+              <p class="text-sm opacity-85">Summarise the information by selecting and reporting the main features, and make comparisons where relevant.</p>
+            `,
+            chartSvg: `
+              <svg viewBox="0 0 420 220" class="w-full h-auto bg-white border rounded p-2 mt-3" xmlns="http://www.w3.org/2000/svg">
+                <text x="210" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Daily Commuters (Thousands)</text>
+                <line x1="45" y1="180" x2="395" y2="180" stroke="#334155" stroke-width="1.5"/>
+                <line x1="45" y1="140" x2="395" y2="140" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                <line x1="45" y1="100" x2="395" y2="100" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                <line x1="45" y1="60" x2="395" y2="60" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                <text x="38" y="183" text-anchor="end" font-size="10" fill="#475569">0</text>
+                <text x="38" y="143" text-anchor="end" font-size="10" fill="#475569">20</text>
+                <text x="38" y="103" text-anchor="end" font-size="10" fill="#475569">40</text>
+                <text x="38" y="63" text-anchor="end" font-size="10" fill="#475569">60</text>
+                <!-- X Labels -->
+                <text x="80" y="196" text-anchor="middle" font-size="10" fill="#334155">2018</text>
+                <text x="150" y="196" text-anchor="middle" font-size="10" fill="#334155">2019</text>
+                <text x="220" y="196" text-anchor="middle" font-size="10" fill="#334155">2020</text>
+                <text x="290" y="196" text-anchor="middle" font-size="10" fill="#334155">2021</text>
+                <text x="360" y="196" text-anchor="middle" font-size="10" fill="#334155">2022</text>
+                <!-- Train -->
+                <polyline fill="none" stroke="#005ea5" stroke-width="2.5" points="80,80 150,76 220,120 290,94 360,70"/>
+                <!-- Bus -->
+                <polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="80,100 150,98 220,136 290,118 360,108"/>
+                <!-- Bicycle -->
+                <polyline fill="none" stroke="#16a34a" stroke-width="2.5" points="80,160 150,152 220,130 290,112 360,96"/>
+                <!-- Legend -->
+                <line x1="95" y1="211" x2="115" y2="211" stroke="#005ea5" stroke-width="2.5"/><text x="120" y="214" font-size="10" fill="#334155">Train</text>
+                <line x1="180" y1="211" x2="200" y2="211" stroke="#dc2626" stroke-width="2.5"/><text x="205" y="214" font-size="10" fill="#334155">Bus</text>
+                <line x1="260" y1="211" x2="280" y2="211" stroke="#16a34a" stroke-width="2.5"/><text x="285" y="214" font-size="10" fill="#334155">Bicycle</text>
+              </svg>
+            `
+          },
+          task2: {
+            minWords: 250,
+            promptHtml: `
+              <p class="mb-3 font-semibold">Many companies now allow employees to work remotely from home for part or all of the week.</p>
+              <p class="text-sm opacity-85">Do the advantages of remote work outweigh the disadvantages?</p>
+            `
+          }
+        }
+      }
+    ];
+
+    // =====================================================================
+    // APPLICATION STATE
+    // =====================================================================
+    const STORAGE_KEY = 'ielts_portal_progress_v1';
+    let state = {
+      candidateId: 'CANDIDATE 001',
+      activeTest: null,
+      activeModule: null, // 'reading' | 'listening' | 'writing'
+      activeQuestion: 1,
+      writingTask: 1,
+      answers: {},
+      writingDrafts: { 1: '', 2: '' },
+      flags: new Set(),
+      secondsLeft: 3600,
+      timerVisible: true,
+      timerInterval: null,
+      audioPlaying: false
+    };
+
+    // Highlight / Note state
+    let savedRange = null;
+    let targetMark = null;
+    let activeNoteMark = null;
+
+    // =====================================================================
+    // INITIALIZATION
+    // =====================================================================
+    window.onload = function () {
+      const saved = loadProgress();
+      if (saved.candidateId) {
+        state.candidateId = saved.candidateId;
+        document.getElementById('dashCandidateInput').value = saved.candidateId;
+      }
+      renderDashboard();
+      initResizer('readingResizer', 'readingLeftPane', 'readingRightPane');
+      initResizer('writingResizer', 'writingLeftPane', 'writingRightPane');
+      initHighlightEngine();
+    };
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProgress(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    function saveCandidateId(val) {
+      state.candidateId = val.trim() || 'CANDIDATE 001';
+      const p = loadProgress();
+      p.candidateId = state.candidateId;
+      saveProgress(p);
+    }
+
+    function clearAllProgress() {
+      const id = state.candidateId;
+      saveProgress({ candidateId: id });
+      renderDashboard();
+    }
+
+    // =====================================================================
+    // DASHBOARD RENDERING
+    // =====================================================================
+    function renderDashboard() {
+      const grid = document.getElementById('testCardsGrid');
+      const progress = loadProgress();
+      grid.innerHTML = '';
+
+      TESTS.forEach((test) => {
+        const tProg = progress[test.id] || {};
+        const badgeHtml = (mod) => {
+          const info = tProg[mod];
+          if (!info) return '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-medium">Not Started</span>';
+          if (mod === 'writing') return `<span class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Saved (${info.words}w)</span>`;
+          return `<span class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Score: ${info.score}/${info.total}</span>`;
+        };
+
+        const card = document.createElement('div');
+        card.className = 'surface-primary border theme-border rounded-lg shadow-sm p-5 flex flex-col justify-between';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold leading-snug">${test.title}</h3>
+            </div>
+            <p class="text-sm opacity-80 mb-4">${test.description}</p>
+          </div>
+
+          <div class="space-y-2.5 pt-3 border-t theme-border">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="launchModule('${test.id}', 'reading')" class="px-3.5 py-1.5 text-xs font-bold bg-[#005ea5] hover:bg-[#00467a] text-white rounded cursor-pointer w-28">
+                Reading
+              </button>
+              <span class="text-xs opacity-70 hidden sm:inline">60 mins &bull; ${test.reading.questions.length} Qs</span>
+              ${badgeHtml('reading')}
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="launchModule('${test.id}', 'listening')" class="px-3.5 py-1.5 text-xs font-bold bg-[#005ea5] hover:bg-[#00467a] text-white rounded cursor-pointer w-28">
+                Listening
+              </button>
+              <span class="text-xs opacity-70 hidden sm:inline">30+2 mins &bull; ${test.listening.questions.length} Qs</span>
+              ${badgeHtml('listening')}
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="launchModule('${test.id}', 'writing')" class="px-3.5 py-1.5 text-xs font-bold bg-[#005ea5] hover:bg-[#00467a] text-white rounded cursor-pointer w-28">
+                Writing
+              </button>
+              <span class="text-xs opacity-70 hidden sm:inline">60 mins &bull; 2 Tasks</span>
+              ${badgeHtml('writing')}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =====================================================================
+    // LAUNCH EXAM MODULE
+    // =====================================================================
+    function launchModule(testId, mod) {
+      const test = TESTS.find(t => t.id === testId);
+      if (!test) return;
+
+      stopAudio();
+      state.activeTest = test;
+      state.activeModule = mod;
+      state.activeQuestion = 1;
+      state.writingTask = 1;
+      state.answers = {};
+      state.writingDrafts = { 1: '', 2: '' };
+      state.flags = new Set();
+
+      // Switch views
+      document.getElementById('dashboardView').classList.add('hidden');
+      const examView = document.getElementById('examView');
+      examView.classList.remove('hidden');
+      examView.classList.add('flex');
+
+      // Update header
+      const modName = mod.charAt(0).toUpperCase() + mod.slice(1);
+      document.getElementById('examHeaderTitle').textContent = `${test.title} • ${modName}`;
+      document.getElementById('examHeaderCandidate').textContent = state.candidateId;
+
+      // Volume control visible only for listening
+      const volBox = document.getElementById('headerVolumeBox');
+      volBox.classList.toggle('hidden', mod !== 'listening');
+      volBox.classList.toggle('flex', mod === 'listening');
+
+      // Hide all workspaces, show selected
+      ['reading', 'listening', 'writing'].forEach(m => {
+        const ws = document.getElementById(`${m}Workspace`);
+        ws.classList.toggle('hidden', m !== mod);
+        ws.classList.toggle('flex', m === mod);
+      });
+
+      // Setup module content & timer
+      if (mod === 'reading') {
+        state.secondsLeft = (test.reading.durationMinutes || 60) * 60;
+        document.getElementById('examPartHint').textContent = 'Drag the center divider to resize panes';
+        renderReadingModule(test.reading);
+      } else if (mod === 'listening') {
+        const mins = (test.listening.durationMinutes || 30) + (test.listening.reviewMinutes || 2);
+        state.secondsLeft = mins * 60;
+        document.getElementById('examPartHint').textContent = '30 min audio + 2 min review';
+        renderListeningModule(test.listening);
+      } else {
+        state.secondsLeft = (test.writing.durationMinutes || 60) * 60;
+        document.getElementById('examPartHint').textContent = 'Spellcheck & autocorrect disabled';
+        renderWritingModule(test.writing);
+      }
+
+      startTimer();
+      renderPalette();
+    }
+
+    function confirmReturnToDashboard() {
+      stopAudio();
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      returnToDashboard();
+    }
+
+    function returnToDashboard() {
+      stopAudio();
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      closeResultsModal();
+      document.getElementById('examView').classList.add('hidden');
+      document.getElementById('examView').classList.remove('flex');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      renderDashboard();
+    }
+
+    // =====================================================================
+    // RENDER READING / LISTENING / WRITING
+    // =====================================================================
+    function renderReadingModule(data) {
+      document.getElementById('readingPassageContainer').innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider opacity-70 mb-1">${data.passageLabel}</div>
+        <h1 class="text-xl sm:text-2xl font-bold mb-4">${data.passageTitle}</h1>
+        ${data.passageHtml}
+      `;
+
+      const qCont = document.getElementById('readingQuestionsContainer');
+      qCont.innerHTML = `<h2 class="text-lg font-bold mb-3">Questions 1–${data.questions.length}</h2>`;
+      data.questions.forEach(q => qCont.appendChild(buildQuestionCard(q)));
+    }
+
+    function renderListeningModule(data) {
+      document.getElementById('startAudioBtn').disabled = false;
+      document.getElementById('startAudioBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+      document.getElementById('startAudioBtnText').textContent = 'Start Audio';
+      document.getElementById('audioStatusText').textContent = 'Ready — click Start Audio once';
+      document.getElementById('audioSpeakerBadge').classList.add('hidden');
+
+      const qCont = document.getElementById('listeningQuestionsContainer');
+      qCont.innerHTML = `
+        <h2 class="text-lg font-bold mb-1">${data.sectionTitle}</h2>
+        <p class="text-sm opacity-80 mb-4">${data.instructions}</p>
+      `;
+      data.questions.forEach(q => qCont.appendChild(buildQuestionCard(q)));
+    }
+
+    function buildQuestionCard(q) {
+      const card = document.createElement('div');
+      card.id = `q-card-${q.num}`;
+      card.className = 'mb-4 p-4 rounded border theme-border surface-secondary';
+
+      let inputHtml = '';
+      if (q.type === 'tfng') {
+        inputHtml = `
+          <div class="flex flex-wrap gap-4 mt-2.5 text-sm">
+            ${['TRUE', 'FALSE', 'NOT GIVEN'].map(opt => `
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="q_${q.num}" value="${opt}" onchange="recordAnswer(${q.num}, this.value)" /> ${opt}
+              </label>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'mcq') {
+        inputHtml = `
+          <div class="space-y-2 mt-2.5 text-sm">
+            ${q.options.map(opt => `
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="radio" name="q_${q.num}" value="${opt}" class="mt-1" onchange="recordAnswer(${q.num}, this.value)" />
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        inputHtml = `
+          <div class="mt-2">
+            <input type="text" id="q_input_${q.num}" oninput="recordAnswer(${q.num}, this.value)"
+              class="ielts-input px-2.5 py-1 rounded w-56 max-w-full text-sm"
+              autocomplete="off" spellcheck="false" placeholder="Type answer here" />
+          </div>
+        `;
+      }
+
+      card.innerHTML = `<p class="font-semibold">${q.num}. ${q.prompt}</p>${inputHtml}`;
+      return card;
+    }
+
+    function renderWritingModule(data) {
+      switchWritingTask(1);
+    }
+
+    function switchWritingTask(num) {
+      const ta = document.getElementById('writingTextarea');
+      if (state.activeQuestion) {
+        state.writingDrafts[state.writingTask] = ta.value;
+      }
+      state.writingTask = num;
+      state.activeQuestion = num;
+
+      const data = state.activeTest.writing;
+      const task = num === 1 ? data.task1 : data.task2;
+
+      document.getElementById('wTaskBtn1').className = num === 1
+        ? 'px-3.5 py-1.5 text-xs font-bold rounded border theme-border bg-[#005ea5] text-white cursor-pointer'
+        : 'px-3.5 py-1.5 text-xs font-bold rounded border theme-border surface-secondary cursor-pointer';
+      document.getElementById('wTaskBtn2').className = num === 2
+        ? 'px-3.5 py-1.5 text-xs font-bold rounded border theme-border bg-[#005ea5] text-white cursor-pointer'
+        : 'px-3.5 py-1.5 text-xs font-bold rounded border theme-border surface-secondary cursor-pointer';
+
+      document.getElementById('writingPromptContainer').innerHTML = `
+        <h2 class="text-lg font-bold mb-1">Writing Task ${num}</h2>
+        <p class="text-xs italic opacity-75 mb-3">Recommended time: ${num === 1 ? '20' : '40'} minutes &bull; Minimum ${task.minWords} words</p>
+        <div class="p-4 border theme-border rounded surface-secondary">
+          ${task.promptHtml}
+          ${task.chartSvg || ''}
+        </div>
+      `;
+
+      ta.value = state.writingDrafts[num] || '';
+      document.getElementById('writingWordTarget').textContent = `Minimum recommended: ${task.minWords} words`;
+      updateWordCount();
+      renderPalette();
+    }
+
+    function handleWritingInput() {
+      const text = document.getElementById('writingTextarea').value;
+      state.writingDrafts[state.writingTask] = text;
+      updateWordCount();
+      renderPalette();
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('writingTextarea').value.trim();
+      const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+      document.getElementById('writingWordCount').textContent = words;
+    }
+
+    // =====================================================================
+    // LISTENING AUDIO (OFFLINE MULTI-SPEAKER WEB SPEECH)
+    // =====================================================================
+    function startListeningAudio() {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('audioStatusText').textContent = 'Speech playback is not supported in this browser.';
+        return;
+      }
+      if (state.audioPlaying) return;
+
+      const script = state.activeTest.listening.script;
+      const btn = document.getElementById('startAudioBtn');
+      const status = document.getElementById('audioStatusText');
+      const badge = document.getElementById('audioSpeakerBadge');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+      document.getElementById('startAudioBtnText').textContent = 'Playing...';
+      status.textContent = 'Exam audio in progress (no pause/rewind)';
+      state.audioPlaying = true;
+
+      const voices = window.speechSynthesis.getVoices();
+      let idx = 0;
+
+      function playNextLine() {
+        if (!state.audioPlaying || idx >= script.length) {
+          state.audioPlaying = false;
+          document.getElementById('startAudioBtnText').textContent = 'Finished';
+          status.textContent = 'Audio finished. Review your answers and click Submit.';
+          badge.classList.add('hidden');
+          return;
+        }
+        const line = script[idx];
+        badge.textContent = `Speaking: ${line.speaker}`;
+        badge.classList.remove('hidden');
+
+        const utter = new SpeechSynthesisUtterance(line.text);
+        utter.volume = parseFloat(document.getElementById('headerVolumeSlider').value || '1');
+        utter.rate = 0.92;
+        if (voices.length > 1) {
+          utter.pitch = idx % 2 === 0 ? 1.05 : 0.92;
+        }
+        utter.onend = () => {
+          idx++;
+          setTimeout(playNextLine, 350);
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      playNextLine();
+    }
+
+    function stopAudio() {
+      state.audioPlaying = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    // =====================================================================
+    // PALETTE, FLAGS & NAVIGATION
+    // =====================================================================
+    function recordAnswer(num, val) {
+      state.answers[num] = val;
+      state.activeQuestion = num;
+      renderPalette();
+    }
+
+    function renderPalette() {
+      const palette = document.getElementById('questionPalette');
+      palette.innerHTML = '';
+      const mod = state.activeModule;
+      const total = mod === 'writing' ? 2 : state.activeTest[mod].questions.length;
+
+      for (let i = 1; i <= total; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'q-btn';
+        btn.textContent = mod === 'writing' ? `T${i}` : i;
+
+        const isAnswered = mod === 'writing'
+          ? (state.writingDrafts[i] && state.writingDrafts[i].trim().length > 0)
+          : (state.answers[i] && state.answers[i].trim().length > 0);
+
+        if (isAnswered) btn.classList.add('answered');
+        if (state.flags.has(i)) btn.classList.add('flagged');
+        if (state.activeQuestion === i) btn.classList.add('active');
+
+        btn.onclick = () => jumpToQuestion(i);
+        palette.appendChild(btn);
+      }
+      document.getElementById('reviewCheckbox').checked = state.flags.has(state.activeQuestion);
+    }
+
+    function jumpToQuestion(num) {
+      state.activeQuestion = num;
+      if (state.activeModule === 'writing') {
+        switchWritingTask(num);
+      } else {
+        const card = document.getElementById(`q-card-${num}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      renderPalette();
+    }
+
+    function navigateQuestion(delta) {
+      const total = state.activeModule === 'writing' ? 2 : state.activeTest[state.activeModule].questions.length;
+      const next = Math.max(1, Math.min(total, state.activeQuestion + delta));
+      jumpToQuestion(next);
+    }
+
+    function toggleReviewFlag() {
+      if (state.flags.has(state.activeQuestion)) state.flags.delete(state.activeQuestion);
+      else state.flags.add(state.activeQuestion);
+      renderPalette();
+    }
+
+    // =====================================================================
+    // GRADING & RESULTS MODAL
+    // =====================================================================
+    function submitCurrentModule() {
+      stopAudio();
+      const mod = state.activeModule;
+      const test = state.activeTest;
+      const modalTitle = document.getElementById('resultsModalTitle');
+      const modalBody = document.getElementById('resultsModalBody');
+
+      if (mod === 'reading' || mod === 'listening') {
+        const qs = test[mod].questions;
+        let score = 0;
+        let rowsHtml = '';
+
+        qs.forEach(q => {
+          const user = (state.answers[q.num] || '').trim();
+          const uLow = user.toLowerCase();
+          const valid = [q.answer.toLowerCase(), ...(q.alt || []).map(a => a.toLowerCase())];
+          const isRight = valid.includes(uLow);
+          if (isRight) score++;
+
+          rowsHtml += `
+            <div class="p-3 rounded border ${isRight ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'}">
+              <div class="font-bold">Q${q.num}: ${isRight ? '✓ Correct' : '✗ Incorrect'}</div>
+              <div class="text-xs mt-0.5">Your answer: <strong>${user || '(blank)'}</strong> &bull; Correct: <strong>${q.answer}</strong></div>
+              <div class="text-xs opacity-85 mt-1">${q.explanation}</div>
+            </div>
+          `;
+        });
+
+        const pct = score / qs.length;
+        const estBand = pct >= 0.9 ? '8.5–9.0' : pct >= 0.75 ? '7.0–7.5' : pct >= 0.6 ? '6.0–6.5' : pct >= 0.4 ? '5.0–5.5' : '4.0–4.5';
+
+        // Save to localStorage
+        const prog = loadProgress();
+        prog[test.id] = prog[test.id] || {};
+        prog[test.id][mod] = { score, total: qs.length };
+        saveProgress(prog);
+
+        let transcriptHtml = '';
+        if (mod === 'listening') {
+          transcriptHtml = `
+            <details class="mt-4 border rounded p-3 bg-slate-50">
+              <summary class="font-bold cursor-pointer text-xs uppercase tracking-wide text-slate-700">Show Audio Transcript</summary>
+              <div class="mt-2 space-y-1.5 text-xs leading-relaxed">
+                ${test.listening.script.map(l => `<p><strong>${l.speaker}:</strong> ${l.text}</p>`).join('')}
+              </div>
+            </details>
+          `;
+        }
+
+        modalTitle.textContent = `${test.title} — ${mod.toUpperCase()} Results`;
+        modalBody.innerHTML = `
+          <div class="flex items-center justify-between p-4 rounded-lg bg-slate-100 border">
+            <div>
+              <div class="text-xs uppercase text-slate-500 font-bold">Your Score</div>
+              <div class="text-3xl font-extrabold text-slate-900">${score} / ${qs.length}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs uppercase text-slate-500 font-bold">Estimated Band</div>
+              <div class="text-2xl font-bold text-[#005ea5]">${estBand}</div>
+            </div>
+          </div>
+          <div class="space-y-2.5">${rowsHtml}</div>
+          ${transcriptHtml}
+        `;
+      } else {
+        // Writing submission
+        const t1 = (state.writingDrafts[1] || '').trim();
+        const t2 = (state.writingDrafts[2] || '').trim();
+        const w1 = t1 ? t1.split(/\s+/).filter(Boolean).length : 0;
+        const w2 = t2 ? t2.split(/\s+/).filter(Boolean).length : 0;
+
+        const prog = loadProgress();
+        prog[test.id] = prog[test.id] || {};
+        prog[test.id].writing = { words: w1 + w2 };
+        saveProgress(prog);
+
+        modalTitle.textContent = `${test.title} — Writing Saved`;
+        modalBody.innerHTML = `
+          <div class="p-4 rounded bg-emerald-50 border border-emerald-300 text-emerald-900">
+            <strong>Writing saved locally!</strong> Copy your essays below to send them to your teacher for feedback.
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-3 bg-slate-100 rounded border"><div class="text-xs text-slate-500 font-bold">Task 1</div><div class="text-xl font-bold">${w1} words</div></div>
+            <div class="p-3 bg-slate-100 rounded border"><div class="text-xs text-slate-500 font-bold">Task 2</div><div class="text-xl font-bold">${w2} words</div></div>
+          </div>
+          <textarea id="copyEssayBox" readonly rows="8" class="w-full p-3 text-xs border rounded font-mono bg-slate-50">Candidate: ${state.candidateId}\nTest: ${test.title}\n\n=== TASK 1 (${w1} words) ===\n${t1}\n\n=== TASK 2 (${w2} words) ===\n${t2}</textarea>
+          <div class="flex items-center gap-3">
+            <button onclick="copyEssays()" class="px-4 py-2 bg-[#005ea5] text-white text-xs font-bold rounded cursor-pointer">📋 Copy Essays for Teacher</button>
+            <span id="copyStatus" class="text-xs font-semibold text-emerald-700"></span>
+          </div>
+        `;
+      }
+
+      document.getElementById('resultsModal').classList.remove('hidden');
+    }
+
+    function copyEssays() {
+      const box = document.getElementById('copyEssayBox');
+      box.select();
+      document.execCommand('copy');
+      document.getElementById('copyStatus').textContent = 'Copied to clipboard!';
+    }
+
+    function closeResultsModal() {
+      document.getElementById('resultsModal').classList.add('hidden');
+    }
+
+    // =====================================================================
+    // TIMER
+    // =====================================================================
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (state.secondsLeft > 0) {
+          state.secondsLeft--;
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timerDisplay');
+      if (!state.timerVisible) {
+        el.textContent = '--:--';
+        return;
+      }
+      const m = Math.floor(state.secondsLeft / 60).toString().padStart(2, '0');
+      const s = (state.secondsLeft % 60).toString().padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+    }
+
+    function toggleTimerVisibility() {
+      state.timerVisible = !state.timerVisible;
+      document.getElementById('toggleTimerBtn').textContent = state.timerVisible ? 'Hide' : 'Show';
+      updateTimerDisplay();
+    }
+
+    // =====================================================================
+    // RESIZABLE SPLIT SCREEN
+    // =====================================================================
+    function initResizer(resizerId, leftId, rightId) {
+      const resizer = document.getElementById(resizerId);
+      const leftPane = document.getElementById(leftId);
+      const rightPane = document.getElementById(rightId);
+      let dragging = false;
+
+      const onStart = () => { dragging = true; resizer.classList.add('dragging'); document.body.style.cursor = 'col-resize'; };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const rect = resizer.parentElement.getBoundingClientRect();
+        const pct = Math.max(25, Math.min(75, ((cx - rect.left) / rect.width) * 100));
+        leftPane.style.width = `${pct}%`;
+        rightPane.style.width = `${100 - pct}%`;
+      };
+      const onEnd = () => { if (!dragging) return; dragging = false; resizer.classList.remove('dragging'); document.body.style.cursor = 'default'; };
+
+      resizer.addEventListener('mousedown', onStart);
+      resizer.addEventListener('touchstart', onStart, { passive: true });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('touchend', onEnd);
+    }
+
+    // =====================================================================
+    // RIGHT-CLICK HIGHLIGHT & NOTE ENGINE
+    // =====================================================================
+    function initHighlightEngine() {
+      const menu = document.getElementById('contextMenu');
+      document.addEventListener('contextmenu', (e) => {
+        if (!e.target.closest('.highlightable')) { menu.style.display = 'none'; return; }
+        const sel = window.getSelection();
+        const mark = e.target.closest('mark.ielts-hl, mark.ielts-note');
+
+        if (mark) {
+          e.preventDefault();
+          targetMark = mark;
+          savedRange = null;
+          document.getElementById('ctxHighlight').style.display = 'none';
+          document.getElementById('ctxNote').style.display = 'flex';
+          document.getElementById('ctxClear').style.display = 'flex';
+          showMenuAt(e.clientX, e.clientY);
+        } else if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
+          e.preventDefault();
+          savedRange = sel.getRangeAt(0).cloneRange();
+          targetMark = null;
+          document.getElementById('ctxHighlight').style.display = 'flex';
+          document.getElementById('ctxNote').style.display = 'flex';
+          document.getElementById('ctxClear').style.display = 'none';
+          showMenuAt(e.clientX, e.clientY);
+        } else {
+          menu.style.display = 'none';
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#contextMenu')) menu.style.display = 'none';
+        const nm = e.target.closest('mark.ielts-note');
+        if (nm) openNotePopover(nm);
+      });
+    }
+
+    function showMenuAt(x, y) {
+      const menu = document.getElementById('contextMenu');
+      menu.style.display = 'block';
+      menu.style.left = `${Math.min(x, window.innerWidth - 185)}px`;
+      menu.style.top = `${Math.min(y, window.innerHeight - 120)}px`;
+    }
+
+    function applyHighlight(withNote) {
+      document.getElementById('contextMenu').style.display = 'none';
+      if (targetMark && withNote) {
+        targetMark.classList.remove('ielts-hl');
+        targetMark.classList.add('ielts-note');
+        openNotePopover(targetMark);
+        return;
+      }
+      if (!savedRange) return;
+      const mark = document.createElement('mark');
+      mark.className = withNote ? 'ielts-note' : 'ielts-hl';
+      mark.dataset.note = '';
+      try {
+        savedRange.surroundContents(mark);
+      } catch {
+        const frag = savedRange.extractContents();
+        mark.appendChild(frag);
+        savedRange.insertNode(mark);
+      }
+      window.getSelection().removeAllRanges();
+      savedRange = null;
+      if (withNote) openNotePopover(mark);
+    }
+
+    function clearHighlight() {
+      document.getElementById('contextMenu').style.display = 'none';
+      if (!targetMark) return;
+      const p = targetMark.parentNode;
+      while (targetMark.firstChild) p.insertBefore(targetMark.firstChild, targetMark);
+      p.removeChild(targetMark);
+      p.normalize();
+      targetMark = null;
+      closeNotePopover();
+    }
+
+    function openNotePopover(markEl) {
+      activeNoteMark = markEl;
+      const pop = document.getElementById('notePopover');
+      const r = markEl.getBoundingClientRect();
+      document.getElementById('noteInput').value = markEl.dataset.note || '';
+      pop.style.display = 'block';
+      pop.style.left = `${Math.min(r.left, window.innerWidth - 280)}px`;
+      pop.style.top = `${Math.min(r.bottom + 8, window.innerHeight - 160)}px`;
+      document.getElementById('noteInput').focus();
+    }
+
+    function saveNoteText() {
+      if (activeNoteMark) activeNoteMark.dataset.note = document.getElementById('noteInput').value;
+      closeNotePopover();
+    }
+
+    function closeNotePopover() {
+      document.getElementById('notePopover').style.display = 'none';
+      activeNoteMark = null;
+    }
+
+    // =====================================================================
+    // SETTINGS
+    // =====================================================================
+    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function setFontSize(s) {
+      document.body.classList.remove('size-standard', 'size-large', 'size-xlarge');
+      document.body.classList.add(`size-${s}`);
+    }
+    function setTheme(t) {
+      document.body.classList.remove('theme-white-black', 'theme-yellow-black');
+      if (t !== 'default') document.body.classList.add(`theme-${t}`);
+    }
+  </script>
+</body>
+</html>
